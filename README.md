@@ -46,7 +46,7 @@ After that, updates arrive the same way: Software Update checks every day and ca
 | | |
 | --- | --- |
 | This ISO | Build 13, includes updates up to **update 35** |
-| Requirements | 64-bit PC (x86-64), 4 GB RAM (8 GB recommended), 30 GB disk, UEFI or legacy BIOS |
+| Requirements | 64-bit PC (x86-64) |
 | NVIDIA | Driver 620 included |
 
 About This Computer shows the build you installed from and the update you're on.

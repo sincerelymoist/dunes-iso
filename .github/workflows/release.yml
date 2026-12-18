@@ -1,0 +1,36 @@
+name: Publish ISO release
+on:
+  push:
+    branches: [iso-upload]
+    paths: ['parts/READY']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: iso-upload
+          fetch-depth: 1
+      - name: Join, check and split for the Release
+        run: |
+          set -e
+          NAME=dunes-linux-26.04-build13-amd64.iso
+          cat parts/*.part* > "/tmp/$NAME"
+          rm -rf parts .git
+          echo "$(cat READY_SHA)  /tmp/$NAME" | sha256sum -c -
+          mkdir -p /tmp/rel && cd /tmp/rel
+          split -b 1900M -d -a 1 "/tmp/$NAME" "$NAME.part"
+          rm "/tmp/$NAME"
+          sha256sum $NAME.part* > SHA256SUMS-parts.txt
+          ls -la
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/rel
+          gh release create build-13 --repo "$GITHUB_REPOSITORY" --target main \
+            --title "Dunes Linux 26.04 — Build 13" \
+            --notes "Build 13, with Dunes updates up to update 35. Download the three .part files, put them in one folder and join them (see the README: join.sh on Linux/macOS, join.bat on Windows). Once installed, System Preferences › Software Update brings Dunes to the latest update." \
+            *.part* SHA256SUMS-parts.txt
